@@ -1,0 +1,1953 @@
+Directory structure:
+└── arifhossen01615132678-blip-smartwebbrowser/
+    ├── README.md
+    ├── build.gradle.kts
+    ├── gradle.properties
+    ├── settings.gradle.kts
+    ├── app/
+    │   ├── build.gradle.kts
+    │   ├── fixed-debug.keystore
+    │   └── src/
+    │       └── main/
+    │           ├── AndroidManifest.xml
+    │           ├── assets/
+    │           │   └── smart_note.html
+    │           ├── java/
+    │           │   └── com/
+    │           │       └── smart/
+    │           │           └── webbrowser/
+    │           │               ├── SmartCloudBackup.kt
+    │           │               ├── SmartDownloadManager.kt
+    │           │               └── SmartProFeatures.kt
+    │           └── res/
+    │               ├── drawable/
+    │               │   ├── bg_glass_card.xml
+    │               │   ├── bg_glass_pill.xml
+    │               │   ├── ic_app_logo.xml
+    │               │   ├── ic_delete_modern.xml
+    │               │   ├── ic_mouse_cursor.xml
+    │               │   ├── ic_nav_back.xml
+    │               │   ├── ic_nav_forward.xml
+    │               │   ├── ic_nav_home.xml
+    │               │   ├── ic_nav_menu.xml
+    │               │   ├── ic_nav_switch.xml
+    │               │   └── ic_video_player.xml
+    │               ├── layout/
+    │               │   └── activity_main.xml
+    │               └── values/
+    │                   ├── strings.xml
+    │                   └── themes.xml
+    └── .github/
+        └── workflows/
+            └── build.yml
+
+================================================
+FILE: README.md
+================================================
+# SmartWebBrowser
+
+
+================================================
+FILE: build.gradle.kts
+================================================
+plugins {
+    id("com.android.application") version "8.5.2" apply false
+    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+}
+
+
+
+================================================
+FILE: gradle.properties
+================================================
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official
+android.nonTransitiveRClass=true
+
+
+
+
+================================================
+FILE: settings.gradle.kts
+================================================
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "SmartWebBrowser"
+include(":app")
+
+
+
+
+================================================
+FILE: app/build.gradle.kts
+================================================
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.smart.webbrowser"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.smart.webbrowser"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 5
+        versionName = "5.0"
+        ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    signingConfigs {
+        create("fixedDebug") {
+            storeFile = file("fixed-debug.keystore")
+            storePassword = "android123"
+            keyAlias = "smartbrowser"
+            keyPassword = "android123"
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig = signingConfigs.getByName("fixedDebug") }
+        release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("fixedDebug") }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.webkit:webkit:1.11.0")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.4.1")
+    implementation("androidx.media3:media3-ui:1.4.1")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
+}
+
+
+
+================================================
+FILE: app/fixed-debug.keystore
+================================================
+[Binary file]
+
+
+================================================
+FILE: app/src/main/AndroidManifest.xml
+================================================
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_video_player"
+        android:label="Smart Browser"
+	 android:roundIcon="@drawable/ic_video_player"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
+
+
+================================================
+FILE: app/src/main/assets/smart_note.html
+================================================
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Smart Note Pro</title>
+<style>
+  :root {
+    --bg: #0b0f19; --card: #131b2e; --card2: #1b253d; --text: #f1f5f9;
+    --muted: #94a3b8; --accent: #ff9800; --blue: #2563eb; --green: #10b981;
+    --red: #ef4444; --border: #26324d; --font: system-ui, -apple-system, sans-serif;
+  }
+  body.theme-oled { --bg: #000000; --card: #0d0d10; --card2: #16161c; --border: #27272a; }
+  body.theme-slate { --bg: #0f172a; --card: #1e293b; --card2: #334155; --border: #475569; }
+  body.font-serif { --font: Georgia, serif; }
+  body.font-mono { --font: monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding: 10px 10px 85px 10px; min-height: 100vh; }
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .logo { font-size: 18px; font-weight: 800; color: var(--accent); }
+  .h-btns { display: flex; gap: 6px; align-items: center; }
+  .btn-pill { background: var(--card2); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .btn-orange { background: var(--accent); color: #000; border: none; font-weight: 700; }
+  .btn-blue { background: var(--blue); color: #fff; border: none; }
+  .btn-green { background: var(--green); color: #fff; border: none; }
+  .btn-red { background: var(--red); color: #fff; border: none; }
+  .stats-bar { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin: 10px 0; font-size: 12px; }
+  .row-inp { display: flex; gap: 6px; margin-bottom: 8px; }
+  input, textarea, select { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; }
+  .folder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .folder-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; position: relative; }
+  .folder-card.pinned { border-color: var(--accent); }
+  .f-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; padding-right: 18px; }
+  .f-sub { font-size: 11px; color: var(--muted); }
+  .prog-track { height: 4px; background: var(--card2); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .f-menu-btn { position: absolute; top: 8px; right: 8px; padding: 4px 8px; color: var(--muted); font-weight: bold; }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .box-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .box-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--card2); font-size: 12.5px; font-weight: 700; }
+  .item-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-top: 1px solid var(--border); }
+  .item-row.marked .i-txt { color: #6ee7b7; text-decoration: line-through; opacity: 0.8; }
+  .i-txt { flex: 1; font-size: 13px; word-break: break-word; }
+  .i-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .fab-copy-next { position: fixed; right: 14px; bottom: 68px; background: var(--accent); color: #000; border: none; border-radius: 24px; padding: 11px 18px; font-size: 13px; font-weight: 800; box-shadow: 0 4px 16px rgba(0,0,0,0.5); z-index: 50; }
+  .bottom-composer { position: fixed; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; background: var(--card2); border: 1px solid var(--border); border-radius: 24px; padding: 5px 8px; z-index: 40; align-items: center; }
+  .bottom-composer input { border: none; background: transparent; padding: 6px 8px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+  .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; padding: 16px; }
+  .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; color: var(--accent); }
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .tool-opt { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 8px; font-size: 11.5px; text-align: left; }
+  .tool-opt.active { border-color: var(--accent); color: var(--accent); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<!-- লগইন / ক্লাউড সিঙ্ক স্ক্রিন -->
+<div id="authScreen" class="modal-card" style="margin: 40px auto;">
+  <div class="m-head"><span>☁️ Smart Note Cloud Sync</span></div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">ক্লাউড ব্যাকআপ ও লাইভ গ্রুপের জন্য লগইন করুন অথবা অফলাইনে চালান</p>
+  <div class="row-inp"><input id="inpEmail" type="email" placeholder="আপনার Gmail অ্যাড্রেস"></div>
+  <div class="row-inp"><input id="inpPass" type="password" placeholder="পাসওয়ার্ড দিন"></div>
+  <button class="btn-pill btn-orange" style="width:100%;padding:10px;margin-bottom:8px;" onclick="cloudLogin()">লগইন ও ডাটা রিস্টোর</button>
+  <button class="btn-pill" style="width:100%;padding:9px;" onclick="enterOffline()">Offline Mode (লগইন ছাড়াই চালান)</button>
+</div>
+
+<!-- মূল ওয়ার্কস্পেস -->
+<div id="appScreen" class="hidden">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="btnBackFolder" class="btn-pill hidden" onclick="closeFolder()">← ব্যাক</button>
+      <span id="hdrTitle" class="logo">Smart Note</span>
+    </div>
+    <div class="h-btns">
+      <button class="btn-pill" onclick="openModal('groupModal')">🌐 Group</button>
+      <button class="btn-pill" onclick="openModal('toolsModal')">✨ Tools</button>
+      <button class="btn-pill" onclick="toggleSecretVault()" title="Secret Vault">🔒</button>
+      <button class="btn-pill btn-orange" onclick="openSettings()">⚙</button>
+    </div>
+  </div>
+
+  <!-- ফোল্ডার লিস্ট ভিউ -->
+  <div id="foldersView">
+    <div class="stats-bar">
+      <span>🔥 আজকের কাজ:</span>
+      <span id="todayMarkedCount" style="color:var(--green);font-weight:700;">0 টি কপি-মার্ক</span>
+    </div>
+    <div class="row-inp">
+      <input id="inpNewFolder" placeholder="নতুন ফোল্ডারের নাম লিখুন...">
+      <button class="btn-pill btn-orange" onclick="createFolder()">+ তৈরি</button>
+    </div>
+    <div class="row-inp">
+      <input id="inpGlobalSearch" placeholder="সব ফোল্ডারে নম্বর বা লিংক খুঁজুন..." oninput="renderFolders()">
+    </div>
+    <div id="foldersGrid" class="folder-grid"></div>
+  </div>
+
+  <!-- ফোল্ডারের ভেতরের আইটেম ভিউ -->
+  <div id="itemsView" class="hidden">
+    <div class="stats-bar">
+      <span id="stTotal">মোট: 0</span>
+      <span id="stMarked" style="color:var(--green);">মার্কড: 0</span>
+      <span id="stLeft" style="color:var(--accent);">বাকি: 0</span>
+    </div>
+    <div class="chip-row">
+      <button class="btn-pill" onclick="toggleSelectMode()">☑ সিলেক্ট</button>
+      <button class="btn-pill" onclick="dedupItems()">ডুপ্লিকেট বাদ</button>
+      <button id="fltAll" class="btn-pill btn-orange" onclick="setFilter('all')">সব (All)</button>
+      <button id="fltUnmarked" class="btn-pill" onclick="setFilter('unmarked')">বাকি (Unmarked)</button>
+      <button id="fltMarked" class="btn-pill" onclick="setFilter('marked')">মার্কড (Marked)</button>
+    </div>
+    <div class="row-inp">
+      <input id="inpFolderSearch" placeholder="ফোল্ডারে খুঁজুন..." oninput="renderItems()">
+      <button class="btn-pill" onclick="resetFolderMarks()">↺ Reset</button>
+      <button class="btn-pill btn-blue" onclick="exportFolderTxt()">Export</button>
+    </div>
+    <div id="bulkBar" class="chip-row hidden">
+      <button class="btn-pill btn-green" onclick="bulkMark(true)">✓ Mark Selected</button>
+      <button class="btn-pill btn-red" onclick="bulkDelete()">🗑 Delete Selected</button>
+    </div>
+    <div id="boxesContainer"></div>
+    <button id="fabCopyNext" class="fab-copy-next" onclick="copyNextUnmarked()">⚡ Copy Next</button>
+    <div class="bottom-composer">
+      <button class="btn-pill btn-orange" onclick="addLineFromInput()">+</button>
+      <input id="inpQuickLine" placeholder="নতুন লাইন লিখুন বা পেস্ট করুন..." onkeydown="if(event.key==='Enter')addLineFromInput()">
+      <button class="btn-pill" onclick="pasteFromNative()">📋</button>
+    </div>
+  </div>
+</div>
+
+<!-- Smart Data Tools Modal -->
+<div id="toolsModal" class="modal-bg" onclick="if(event.target===this)closeModal('toolsModal')">
+  <div class="modal-card">
+    <div class="m-head"><span>✨ Smart Data Tools</span><button class="btn-pill btn-red" onclick="closeModal('toolsModal')">✕</button></div>
+    <div class="tool-grid">
+      <button class="tool-opt active" id="tOptClean" onclick="selTool('clean',this)">✓ Chat Cleaner</button>
+      <button class="tool-opt" id="tOptNum" onclick="selTool('num',this)">📞 Extract Numbers</button>
+      <button class="tool-opt" id="tOptLink" onclick="selTool('link',this)">🔗 Extract Links</button>
+      <button class="tool-opt" id="tOptPrefix" onclick="selTool('prefix',this)">🏷 Prefix / Suffix</button>
+      <button class="tool-opt" style="grid-column:span 2;" id="tOptSeq" onclick="selTool('seq',this)">🔢 Custom Sequence Generator</button>
+    </div>
+    <div id="prefixBox" class="row-inp hidden"><input id="inpPrefix" placeholder="Prefix (যেমন: +88)"><input id="inpSuffix" placeholder="Suffix"></div>
+    <div id="seqBox" class="row-inp hidden"><input id="inpSeqBase" placeholder="Base (যেমন: ID-)"><input id="inpSeqStart" type="number" value="1" style="width:70px;"><input id="inpSeqEnd" type="number" value="10" style="width:70px;"></div>
+    <textarea id="toolInput" rows="5" placeholder="এখানে লেখা বা নম্বর পেস্ট করুন..."></textarea>
+    <div class="row-inp" style="margin-top:10px;">
+      <button class="btn-pill btn-orange" style="flex:1;padding:10px;" onclick="runSmartTool()">⚡ প্রসেস ও সেভ</button>
+      <button class="btn-pill btn-green" style="flex:1;padding:10px;" onclick="copyToolOutput()">📋 কপি</button>
+    </div>
+  </div>
+</div>
+
+<!-- Live Group Modal -->
+<div id="groupModal" class="modal-bg" onclick="if(event.target===this)closeModal('groupModal')">
+  <div class="modal-card">
+    <div class="m-head"><span>🌐 অনলাইন লাইভ গ্রুপ</span><button class="btn-pill btn-red" onclick="closeModal('groupModal')">✕</button></div>
+    <div class="row-inp"><input id="grpUserName" placeholder="আপনার নাম"></div>
+    <div class="row-inp"><input id="grpRoomId" placeholder="Room ID"><input id="grpRoomPass" placeholder="Passcode"></div>
+    <button class="btn-pill btn-green" style="width:100%;padding:10px;margin-bottom:10px;" onclick="joinLiveRoom()">🚀 জয়েন করুন</button>
+    <div id="liveRoomStatus" style="font-size:12px;color:var(--green);"></div>
+  </div>
+</div>
+
+<!-- Settings & Backup Modal -->
+<div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeModal('settingsModal')">
+  <div class="modal-card">
+    <div class="m-head"><span>⚙ সেটিংস ও ব্যাকআপ</span><button class="btn-pill btn-red" onclick="closeModal('settingsModal')">✕</button></div>
+    <p id="lblCloudEmail" style="font-size:12px;color:var(--muted);margin-bottom:10px;">☁️ Offline Mode</p>
+    <div class="row-inp">
+      <select id="selFont" onchange="applyAppearance()"><option value="">1. Bold Sans</option><option value="font-serif">2. Classic Serif</option><option value="font-mono">3. Code Mono</option></select>
+      <select id="selTheme" onchange="applyAppearance()"><option value="">Dark</option><option value="theme-oled">OLED Black</option><option value="theme-slate">Slate Blue</option></select>
+    </div>
+    <div class="row-inp">
+      <button class="btn-pill btn-green" style="flex:1;padding:9px;" onclick="backupJson()">⬇ Backup</button>
+      <button class="btn-pill" style="flex:1;padding:9px;" onclick="restoreJsonPrompt()">⬆ Restore</button>
+    </div>
+    <button class="btn-pill" style="width:100%;padding:9px;margin-bottom:8px;" onclick="setPasscodePrompt()">🔐 পাসকোড পরিবর্তন</button>
+    <button class="btn-pill btn-red" style="width:100%;padding:9px;" onclick="cloudLogout()">🚪 লগআউট</button>
+  </div>
+</div>
+<script>
+const FB_URL = "https://smart-note-e5e60-default-rtdb.asia-southeast1.firebasedatabase.app";
+let notes = JSON.parse(localStorage.getItem('sn_notes') || '[]');
+let activeFolderId = null, showSecret = false, filterMode = 'all', selectMode = false;
+let selectedIds = new Set(), lastCopiedIdx = -1, currentTool = 'clean', collapsedBoxes = new Set();
+let uKey = localStorage.getItem('sn_ukey') || '', isOffline = localStorage.getItem('sn_offline') === '1';
+
+function init() {
+  applyAppearance(true);
+  if (uKey || isOffline) {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    document.getElementById('lblCloudEmail').innerText = uKey ? ('☁️ ক্লাউড: ' + (localStorage.getItem('sn_email') || uKey)) : '☁️ Offline Mode';
+    renderFolders();
+    if (uKey) pullCloud();
+  }
+}
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function cloudLogin() {
+  const email = document.getElementById('inpEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('inpPass').value.trim();
+  if (!email.includes('@') || pass.length < 4) return alert('সঠিক Gmail ও পাসওয়ার্ড দিন');
+  const key = email.replace(/[^a-z0-9]/g, '_');
+  const hash = await sha256(pass);
+  try {
+    const r = await fetch(`${FB_URL}/users/${key}.json`);
+    const data = await r.json();
+    if (!data) {
+      await fetch(`${FB_URL}/users/${key}.json`, { method: 'PUT', body: JSON.stringify({ profile: { email, pass: hash }, notes }) });
+    } else {
+      const saved = data.profile?.pass || '';
+      if (saved && saved !== hash && saved !== pass) return alert('পাসওয়ার্ড ভুল!');
+      if (Array.isArray(data.notes)) { notes = data.notes; saveLocal(); }
+    }
+    uKey = key; localStorage.setItem('sn_ukey', key); localStorage.setItem('sn_email', email);
+    init();
+  } catch (e) { alert('নেটওয়ার্ক সমস্যা! নিচে Offline Mode চাপুন'); }
+}
+
+function enterOffline() { isOffline = true; localStorage.setItem('sn_offline', '1'); init(); }
+function cloudLogout() { localStorage.removeItem('sn_ukey'); localStorage.removeItem('sn_offline'); location.reload(); }
+
+async function pullCloud() {
+  if (!uKey) return;
+  try {
+    const r = await fetch(`${FB_URL}/users/${uKey}/notes.json`);
+    const d = await r.json();
+    if (Array.isArray(d)) { notes = d; saveLocal(); activeFolderId ? renderItems() : renderFolders(); }
+  } catch (e) {}
+}
+
+function saveLocal() { localStorage.setItem('sn_notes', JSON.stringify(notes)); }
+function syncAll() {
+  saveLocal();
+  if (uKey) fetch(`${FB_URL}/users/${uKey}/notes.json`, { method: 'PUT', body: JSON.stringify(notes) }).catch(()=>{});
+}
+
+function createFolder() {
+  const inp = document.getElementById('inpNewFolder');
+  const title = inp.value.trim() || 'Untitled Folder';
+  notes.unshift({ id: Date.now().toString(), title, pinned: false, hidden: showSecret, items: [] });
+  inp.value = ''; syncAll(); renderFolders();
+}
+
+function toggleSecretVault() {
+  const pin = localStorage.getItem('sn_pin') || '';
+  if (!showSecret && pin) {
+    const ask = prompt('গোপন পাসকোড দিন:');
+    if (ask !== pin) return alert('ভুল পাসকোড!');
+  }
+  showSecret = !showSecret;
+  document.getElementById('hdrTitle').innerText = showSecret ? '🔒 Secret Vault' : 'Smart Note';
+  renderFolders();
+}
+
+function renderFolders() {
+  const grid = document.getElementById('foldersGrid');
+  const q = document.getElementById('inpGlobalSearch').value.trim().toLowerCase();
+  grid.innerHTML = '';
+  let totalMarked = 0;
+  notes.forEach(f => (f.items || []).forEach(it => { if (it.marked) totalMarked++; }));
+  document.getElementById('todayMarkedCount').innerText = `${totalMarked} টি কপি-মার্ক`;
+
+  const sorted = [...notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  sorted.forEach(f => {
+    if (!!f.hidden !== showSecret) return;
+    const items = f.items || [];
+    if (q && !f.title.toLowerCase().includes(q) && !items.some(it => it.text.toLowerCase().includes(q))) return;
+    const mk = items.filter(it => it.marked).length;
+    const pct = items.length ? Math.round((mk / items.length) * 100) : 0;
+    const card = document.createElement('div');
+    card.className = 'folder-card' + (f.pinned ? ' pinned' : '');
+    card.innerHTML = `<div class="f-menu-btn" onclick="event.stopPropagation();folderOpt('${f.id}')">⋮</div>
+      <div class="f-title">${f.pinned ? '📌 ' : ''}${esc(f.title)}</div>
+      <div class="f-sub">${mk}/${items.length} (${pct}%)</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+    card.onclick = () => openFolder(f.id);
+    grid.appendChild(card);
+  });
+}
+
+function folderOpt(id) {
+  const f = notes.find(x => x.id === id); if (!f) return;
+  const act = prompt('1 = Pin/Unpin\n2 = Hide/Unhide Vault\n3 = Delete Folder');
+  if (act === '1') f.pinned = !f.pinned;
+  else if (act === '2') f.hidden = !f.hidden;
+  else if (act === '3' && confirm('ফোল্ডারটি মুছে ফেলবেন?')) notes = notes.filter(x => x.id !== id);
+  syncAll(); renderFolders();
+}
+function openFolder(id) {
+  activeFolderId = id; lastCopiedIdx = -1; selectMode = false; selectedIds.clear();
+  const f = notes.find(x => x.id === id); if (!f) return;
+  document.getElementById('foldersView').classList.add('hidden');
+  document.getElementById('itemsView').classList.remove('hidden');
+  document.getElementById('btnBackFolder').classList.remove('hidden');
+  document.getElementById('hdrTitle').innerText = f.title;
+  renderItems();
+}
+
+function closeFolder() {
+  activeFolderId = null;
+  document.getElementById('itemsView').classList.add('hidden');
+  document.getElementById('foldersView').classList.remove('hidden');
+  document.getElementById('btnBackFolder').classList.add('hidden');
+  document.getElementById('hdrTitle').innerText = showSecret ? '🔒 Secret Vault' : 'Smart Note';
+  renderFolders();
+}
+
+function renderItems() {
+  const f = notes.find(x => x.id === activeFolderId); if (!f) return;
+  const items = f.items || [];
+  const q = document.getElementById('inpFolderSearch').value.trim().toLowerCase();
+  const mk = items.filter(x => x.marked).length;
+  document.getElementById('stTotal').innerText = `মোট: ${items.length}`;
+  document.getElementById('stMarked').innerText = `মার্কড: ${mk}`;
+  document.getElementById('stLeft').innerText = `বাকি: ${items.length - mk}`;
+
+  const boxCont = document.getElementById('boxesContainer');
+  boxCont.innerHTML = '';
+  const boxSize = 25;
+  for (let b = 0; b < Math.max(1, Math.ceil(items.length / boxSize)); b++) {
+    const start = b * boxSize, end = Math.min(items.length, start + boxSize);
+    const slice = items.slice(start, end);
+    if (!slice.length && b > 0) continue;
+    const isCol = collapsedBoxes.has(b);
+    const card = document.createElement('div'); card.className = 'box-card';
+    card.innerHTML = `<div class="box-head" onclick="toggleBox(${b})">
+      <span>📦 বক্স ${b + 1} (${items.length ? (start + 1) + '-' + end : '0'})</span>
+      <span style="color:var(--accent);">${isCol ? 'খুলুন ▼' : 'বন্ধ ▲'}</span></div>`;
+    if (!isCol) {
+      slice.forEach((it, offset) => {
+        const idx = start + offset;
+        if (filterMode === 'unmarked' && it.marked) return;
+        if (filterMode === 'marked' && !it.marked) return;
+        if (q && !it.text.toLowerCase().includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item-row' + (it.marked ? ' marked' : '');
+        const chk = selectMode ? `<input type="checkbox" style="width:18px;height:18px;" ${selectedIds.has(idx)?'checked':''} onchange="toggleSel(${idx})">` : '';
+        row.innerHTML = `${chk}<div class="i-txt">${idx + 1}. ${esc(it.text)}<div class="i-meta">${it.time || ''}</div></div>
+          <button class="btn-pill ${it.marked ? 'btn-green' : 'btn-orange'}" onclick="copyItem(${idx})">${it.marked ? '✓' : 'Copy'}</button>
+          <button class="btn-pill" onclick="delItem(${idx})">✕</button>`;
+        card.appendChild(row);
+      });
+    }
+    boxCont.appendChild(card);
+  }
+  updateFabLabel();
+}
+
+function toggleBox(b) { collapsedBoxes.has(b) ? collapsedBoxes.delete(b) : collapsedBoxes.add(b); renderItems(); }
+function toggleSelectMode() { selectMode = !selectMode; selectedIds.clear(); document.getElementById('bulkBar').classList.toggle('hidden', !selectMode); renderItems(); }
+function toggleSel(i) { selectedIds.has(i) ? selectedIds.delete(i) : selectedIds.add(i); }
+function setFilter(m) {
+  filterMode = m;
+  ['fltAll','fltUnmarked','fltMarked'].forEach(id => document.getElementById(id).classList.remove('btn-orange'));
+  document.getElementById(m==='all'?'fltAll':m==='unmarked'?'fltUnmarked':'fltMarked').classList.add('btn-orange');
+  renderItems();
+}
+
+function copyItem(idx) {
+  const f = notes.find(x => x.id === activeFolderId); if (!f) return;
+  const it = f.items[idx]; if (!it) return;
+  lastCopiedIdx = idx; it.marked = true;
+  sendCopyToAndroid(it.text);
+  syncAll(); renderItems();
+}
+
+function copyNextUnmarked() {
+  const f = notes.find(x => x.id === activeFolderId); if (!f) return;
+  let next = f.items.findIndex((it, i) => i > lastCopiedIdx && !it.marked);
+  if (next === -1) next = f.items.findIndex(it => !it.marked);
+  if (next === -1) return alert('সব লাইন মার্ক হয়ে গেছে!');
+  copyItem(next);
+}
+
+function updateFabLabel() {
+  const f = notes.find(x => x.id === activeFolderId); if (!f) return;
+  let next = f.items.findIndex((it, i) => i > lastCopiedIdx && !it.marked);
+  if (next === -1) next = f.items.findIndex(it => !it.marked);
+  document.getElementById('fabCopyNext').innerText = next === -1 ? '✓ Done' : `⚡ Copy Next #${next + 1}`;
+}
+
+function sendCopyToAndroid(txt) {
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+  if (window.AndroidNoteBridge) window.AndroidNoteBridge.onTextCopied(txt);
+}
+
+function addLineFromInput() {
+  const inp = document.getElementById('inpQuickLine');
+  appendLinesToFolder(inp.value); inp.value = '';
+}
+
+function appendLinesToFolder(raw) {
+  if (!raw || !raw.trim()) return;
+  if (!notes.length) notes.push({ id: Date.now().toString(), title: 'Web Clips', pinned: false, hidden: false, items: [] });
+  const f = notes.find(x => x.id === activeFolderId) || notes[0];
+  const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  raw.split('\n').map(s => s.trim()).filter(Boolean).forEach(t => f.items.push({ text: t, marked: false, time: now }));
+  syncAll(); activeFolderId ? renderItems() : renderFolders();
+}
+
+function pasteFromNative() {
+  if (window.AndroidNoteBridge) {
+    const clip = window.AndroidNoteBridge.getClipboardText();
+    if (clip) { document.getElementById('inpQuickLine').value = clip; addLineFromInput(); }
+  }
+}
+
+function delItem(i) { const f = notes.find(x => x.id === activeFolderId); if (f) { f.items.splice(i, 1); syncAll(); renderItems(); } }
+function resetFolderMarks() { const f = notes.find(x => x.id === activeFolderId); if (f && confirm('সব মার্ক রিসেট করবেন?')) { f.items.forEach(x => x.marked = false); lastCopiedIdx = -1; syncAll(); renderItems(); } }
+function dedupItems() {
+  const f = notes.find(x => x.id === activeFolderId); if (!f) return;
+  const seen = new Set(); f.items = f.items.filter(x => seen.has(x.text) ? false : seen.add(x.text));
+  syncAll(); renderItems();
+}
+function bulkMark(val) { const f = notes.find(x => x.id === activeFolderId); if (f) { selectedIds.forEach(i => { if (f.items[i]) f.items[i].marked = val; }); toggleSelectMode(); syncAll(); } }
+function bulkDelete() { const f = notes.find(x => x.id === activeFolderId); if (f) { f.items = f.items.filter((_, i) => !selectedIds.has(i)); toggleSelectMode(); syncAll(); } }
+function exportFolderTxt() { const f = notes.find(x => x.id === activeFolderId); if (f) sendCopyToAndroid(f.items.map(x => x.text).join('\n')); alert('সব লাইন কপি হয়েছে!'); }
+
+function selTool(t, btn) {
+  currentTool = t;
+  document.querySelectorAll('.tool-opt').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('prefixBox').classList.toggle('hidden', t !== 'prefix');
+  document.getElementById('seqBox').classList.toggle('hidden', t !== 'seq');
+}
+function runSmartTool() {
+  const raw = document.getElementById('toolInput').value;
+  let out = '';
+  if (currentTool === 'clean') out = raw.split('\n').map(l => l.replace(/^\[.*?\]\s*.*?:\s*/, '').trim()).filter(Boolean).join('\n');
+  else if (currentTool === 'num') out = (raw.match(/\+?\d[\d\s\-]{6,15}\d/g) || []).map(s => s.trim()).join('\n');
+  else if (currentTool === 'link') out = (raw.match(/https?:\/\/[^\s]+/g) || []).join('\n');
+  else if (currentTool === 'prefix') {
+    const p = document.getElementById('inpPrefix').value, s = document.getElementById('inpSuffix').value;
+    out = raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => p + l + s).join('\n');
+  } else if (currentTool === 'seq') {
+    const base = document.getElementById('inpSeqBase').value, st = +document.getElementById('inpSeqStart').value, en = +document.getElementById('inpSeqEnd').value;
+    const arr = []; for (let i = st; i <= en; i++) arr.push(base + i); out = arr.join('\n');
+  }
+  document.getElementById('toolInput').value = out;
+  if (out) { appendLinesToFolder(out); alert('প্রসেস ও ফোল্ডারে সেভ হয়েছে!'); }
+}
+function copyToolOutput() { sendCopyToAndroid(document.getElementById('toolInput').value); alert('কপি হয়েছে!'); }
+
+function joinLiveRoom() {
+  const room = document.getElementById('grpRoomId').value.trim();
+  if (!room) return;
+  document.getElementById('liveRoomStatus').innerText = '✓ Room #' + room + ' কানেক্টেড!';
+}
+
+function openSettings() { openModal('settingsModal'); }
+function applyAppearance(skipSave) {
+  const f = document.getElementById('selFont').value || localStorage.getItem('sn_font') || '';
+  const t = document.getElementById('selTheme').value || localStorage.getItem('sn_theme') || '';
+  document.getElementById('selFont').value = f; document.getElementById('selTheme').value = t;
+  document.body.className = [f, t].filter(Boolean).join(' ');
+  if (!skipSave) { localStorage.setItem('sn_font', f); localStorage.setItem('sn_theme', t); }
+}
+function backupJson() { sendCopyToAndroid(JSON.stringify(notes)); alert('JSON ব্যাকআপ ক্লিপবোর্ডে কপি হয়েছে!'); }
+function restoreJsonPrompt() {
+  const j = prompt('JSON ব্যাকআপ পেস্ট করুন:');
+  if (j) { try { const p = JSON.parse(j); if (Array.isArray(p)) { notes = p; syncAll(); renderFolders(); alert('রিস্টোর সফল!'); } } catch(e) { alert('ভুল JSON!'); } }
+}
+function setPasscodePrompt() { const p = prompt('নতুন সিক্রেট পাসকোড দিন (বন্ধ করতে খালি রাখুন):'); if (p !== null) { localStorage.setItem('sn_pin', p.trim()); alert('পাসকোড সেভ হয়েছে!'); } }
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+init();
+</script>
+</body>
+</html>
+
+
+
+================================================
+FILE: app/src/main/java/com/smart/webbrowser/SmartCloudBackup.kt
+================================================
+package com.smart.webbrowser
+
+import android.content.Context
+import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.*
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.security.MessageDigest
+
+object SmartCloudBackup {
+
+        private const val FB_DB_URL = "https://" + "smart-note-e5e60-default-rtdb.asia-southeast1.firebasedatabase.app"
+
+    private val client = OkHttpClient()
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private fun sha256(str: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(str.toByteArray())
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    fun syncSelectedToFirebase(context: Context, isBn: Boolean, showToast: Boolean = false, onDone: ((Boolean, String) -> Unit)? = null) {
+        val prefs = context.getSharedPreferences("smartweb_pro_prefs", Context.MODE_PRIVATE)
+        val uKey = prefs.getString("cloud_ukey", "") ?: ""
+        if (uKey.isEmpty()) {
+            onDone?.invoke(false, if (isBn) "আগে Gmail দিয়ে লগইন করুন" else "Login with Gmail first")
+            return
+        }
+
+        val payload = JSONObject()
+        if (prefs.getBoolean("bk_bookmarks", true)) payload.put("bookmarks", prefs.getString("pro_bookmarks", "[]"))
+        if (prefs.getBoolean("bk_home", true)) payload.put("home_pages", prefs.getString("home_pages_v2", "[]"))
+        if (prefs.getBoolean("bk_webapps", true)) payload.put("webapps", prefs.getString("pro_webapps", "[]"))
+        if (prefs.getBoolean("bk_social", true)) payload.put("social_apps", prefs.getString("social_folder_apps_v3", "[]"))
+        if (prefs.getBoolean("bk_settings", true)) {
+            payload.put("theme_idx", prefs.getInt("theme_idx", 0))
+            payload.put("search_idx", prefs.getInt("search_idx", 0))
+            payload.put("font_style", prefs.getInt("app_font_style", 0))
+            payload.put("lang", prefs.getString("lang", "bn"))
+        }
+
+        Thread {
+            try {
+                val body = payload.toString().toRequestBody("application/json".toMediaType())
+                val req = Request.Builder().url("$FB_DB_URL/browser_backup/$uKey/data.json").put(body).build()
+                client.newCall(req).execute().close()
+                mainHandler.post {
+                    if (showToast) Toast.makeText(context, if (isBn) "ক্লাউড ব্যাকআপ সম্পন্ন!" else "Cloud Backup Saved!", Toast.LENGTH_SHORT).show()
+                    onDone?.invoke(true, "Success")
+                }
+            } catch (_: Exception) {
+                mainHandler.post { onDone?.invoke(false, if (isBn) "নেটওয়ার্ক সমস্যা!" else "Network Error") }
+            }
+        }.start()
+    }
+    fun loginAndRestore(activity: MainActivity, isBn: Boolean, emailRaw: String, passRaw: String, onRestored: () -> Unit) {
+        val email = emailRaw.trim().lowercase()
+        val pass = passRaw.trim()
+        if (!email.contains("@") || pass.length < 4) {
+            Toast.makeText(activity, if (isBn) "সঠিক Gmail ও পাসওয়ার্ড দিন" else "Enter valid Gmail & Password", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val uKey = email.replace(Regex("[^a-z0-9]"), "_")
+        val passHash = sha256(pass)
+        val prefs = activity.getSharedPreferences("smartweb_pro_prefs", Context.MODE_PRIVATE)
+
+        Thread {
+            try {
+                val getReq = Request.Builder().url("$FB_DB_URL/browser_backup/$uKey.json").build()
+                val resStr = client.newCall(getReq).execute().body?.string() ?: "null"
+                if (resStr == "null" || resStr.isEmpty()) {
+                    val initObj = JSONObject().put("profile", JSONObject().put("email", email).put("pass", passHash))
+                    val putReq = Request.Builder().url("$FB_DB_URL/browser_backup/$uKey.json")
+                        .put(initObj.toString().toRequestBody("application/json".toMediaType())).build()
+                    client.newCall(putReq).execute().close()
+                    prefs.edit().putString("cloud_ukey", uKey).putString("cloud_email", email).apply()
+                    syncSelectedToFirebase(activity, isBn, true)
+                } else {
+                    val root = JSONObject(resStr)
+                    val savedPass = root.optJSONObject("profile")?.optString("pass", "") ?: ""
+                    if (savedPass.isNotEmpty() && savedPass != passHash && savedPass != pass) {
+                        mainHandler.post { Toast.makeText(activity, if (isBn) "পাসওয়ার্ড ভুল হয়েছে!" else "Wrong Password!", Toast.LENGTH_SHORT).show() }
+                        return@Thread
+                    }
+                    prefs.edit().putString("cloud_ukey", uKey).putString("cloud_email", email).apply()
+                    val data = root.optJSONObject("data")
+                    if (data != null) {
+                        val ed = prefs.edit()
+                        if (data.has("bookmarks")) ed.putString("pro_bookmarks", data.getString("bookmarks"))
+                        if (data.has("home_pages")) ed.putString("home_pages_v2", data.getString("home_pages"))
+                        if (data.has("webapps")) ed.putString("pro_webapps", data.getString("webapps"))
+                        if (data.has("social_apps")) ed.putString("social_folder_apps_v3", data.getString("social_apps"))
+                        if (data.has("theme_idx")) ed.putInt("theme_idx", data.getInt("theme_idx"))
+                        if (data.has("search_idx")) ed.putInt("search_idx", data.getInt("search_idx"))
+                        if (data.has("font_style")) ed.putInt("app_font_style", data.getInt("font_style"))
+                        if (data.has("lang")) ed.putString("lang", data.getString("lang"))
+                        ed.apply()
+                    }
+                    mainHandler.post {
+                        Toast.makeText(activity, if (isBn) "সব ডেটা সফলভাবে রিস্টোর হয়েছে!" else "All Data Restored!", Toast.LENGTH_SHORT).show()
+                        onRestored()
+                    }
+                }
+            } catch (_: Exception) {
+                mainHandler.post { Toast.makeText(activity, if (isBn) "ইন্টারনেট সংযোগ চেক করুন" else "Check internet connection", Toast.LENGTH_SHORT).show() }
+            }
+        }.start()
+    }
+
+    fun showCloudBackupSheet(activity: MainActivity, isBn: Boolean, onRestored: () -> Unit) {
+        val prefs = activity.getSharedPreferences("smartweb_pro_prefs", Context.MODE_PRIVATE)
+        val dialog = BottomSheetDialog(activity)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#13151C")); setPadding(28, 26, 28, 32)
+        }
+        val savedEmail = prefs.getString("cloud_email", "") ?: ""
+        root.addView(TextView(activity).apply {
+            text = if (isBn) "☁️ সিলেক্টিভ ক্লাউড ব্যাকআপ" else "☁️ Selective Cloud Backup"
+            setTextColor(Color.WHITE); textSize = 17.5f; setPadding(0, 0, 0, 8)
+        })
+        root.addView(TextView(activity).apply {
+            text = if (savedEmail.isNotEmpty()) "Connected: $savedEmail" else (if (isBn) "Clear Data বা Uninstall করলেও আপনার টিক দেওয়া ডেটা নিরাপদ থাকবে" else "Keep selected data safe across reinstalls")
+            setTextColor(Color.parseColor("#38BDF8")); textSize = 12.5f; setPadding(0, 0, 0, 14)
+        })
+
+        fun addCheck(label: String, key: String) {
+            val cb = CheckBox(activity).apply {
+                text = label; setTextColor(Color.WHITE); textSize = 14f; isChecked = prefs.getBoolean(key, true)
+                setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean(key, isChecked).apply() }
+            }
+            root.addView(cb)
+        }
+        addCheck(if (isBn) "Bookmarks (সেভ করা বুকমার্ক)" else "Bookmarks", "bk_bookmarks")
+        addCheck(if (isBn) "Home Screen Pages & Pinned Apps" else "Home Screen Pages & Pinned Apps", "bk_home")
+        addCheck(if (isBn) "Standalone WebApps" else "Standalone WebApps", "bk_webapps")
+        addCheck(if (isBn) "Social Media Folder Apps" else "Social Media Folder Apps", "bk_social")
+        addCheck(if (isBn) "App Theme, Font & Settings (History বাদে)" else "App Settings (Excludes History)", "bk_settings")
+
+        val etEmail = EditText(activity).apply { hint = "Gmail Address"; setText(savedEmail); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY) }
+        val etPass = EditText(activity).apply { hint = "Backup Password"; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY) }
+        root.addView(etEmail); root.addView(etPass)
+
+        val btnRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 16, 0, 0) }
+        val btnSync = TextView(activity).apply {
+            text = if (isBn) "☁ Backup Now" else "☁ Backup Now"; setTextColor(Color.WHITE); textSize = 13.5f; gravity = Gravity.CENTER
+            background = SmartProFeatures.makeMinimalCard("#2563EB", 12f); setPadding(14, 20, 14, 20)
+            setOnClickListener {
+                if (prefs.getString("cloud_ukey", "").isNullOrEmpty()) {
+                    loginAndRestore(activity, isBn, etEmail.text.toString(), etPass.text.toString()) { dialog.dismiss(); onRestored() }
+                } else syncSelectedToFirebase(activity, isBn, true)
+            }
+        }
+        val btnRestore = TextView(activity).apply {
+            text = if (isBn) "⬇ Login & Restore" else "⬇ Login & Restore"; setTextColor(Color.WHITE); textSize = 13.5f; gravity = Gravity.CENTER
+            background = SmartProFeatures.makeMinimalCard("#059669", 12f); setPadding(14, 20, 14, 20)
+            setOnClickListener { loginAndRestore(activity, isBn, etEmail.text.toString(), etPass.text.toString()) { dialog.dismiss(); onRestored() } }
+        }
+        btnRow.addView(btnSync, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = 10 })
+        btnRow.addView(btnRestore, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        root.addView(btnRow); dialog.setContentView(root); dialog.show()
+    }
+}
+
+
+
+================================================
+FILE: app/src/main/java/com/smart/webbrowser/SmartDownloadManager.kt
+================================================
+package com.smart.webbrowser
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.ViewGroup
+import android.webkit.URLUtil
+import android.widget.*
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+object SmartDownloadManager {
+
+    data class DownloadItem(
+        val id: Long,
+        val fileName: String,
+        val url: String,
+        val file: File,
+        var progress: Int = 0,
+        var speedText: String = "0 KB/s",
+        var status: String = "Downloading", // Downloading, Paused, Completed, Failed
+        var isPaused: Boolean = false,
+        var isCancelled: Boolean = false
+    )
+
+    val downloads = mutableListOf<DownloadItem>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    fun startInAppDownload(context: Context, isBn: Boolean, url: String, contentDisp: String?, mime: String?) {
+        val name = URLUtil.guessFileName(url, contentDisp, mime)
+        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!dir.exists()) dir.mkdirs()
+        val outFile = File(dir, name)
+
+        val item = DownloadItem(System.currentTimeMillis(), name, url, outFile)
+        downloads.add(0, item)
+        Toast.makeText(context, if (isBn) "ইন-অ্যাপ ডাউনলোড শুরু: $name" else "Downloading: $name", Toast.LENGTH_SHORT).show()
+        runDownloadThread(item)
+    }
+
+    private fun runDownloadThread(item: DownloadItem) {
+        Thread {
+            try {
+                val existingBytes = if (item.file.exists()) item.file.length() else 0L
+                val conn = (URL(item.url).openConnection() as HttpURLConnection).apply {
+                    setRequestProperty("User-Agent", SmartProFeatures.WINDOWS_11_UA)
+                    if (existingBytes > 0) setRequestProperty("Range", "bytes=$existingBytes-")
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                }
+                val code = conn.responseCode
+                val isAppend = (code == 206 && existingBytes > 0)
+                val totalLen = conn.contentLengthLong + if (isAppend) existingBytes else 0L
+
+                val input = conn.inputStream
+                val output = FileOutputStream(item.file, isAppend)
+                val buf = ByteArray(8192)
+                var downloaded = if (isAppend) existingBytes else 0L
+                var lastTime = System.currentTimeMillis()
+                var bytesSinceLast = 0L
+
+                while (true) {
+                    if (item.isCancelled) { item.status = "Cancelled"; break }
+                    if (item.isPaused) { item.status = "Paused"; break }
+                    val read = input.read(buf)
+                    if (read == -1) {
+                        item.progress = 100
+                        item.status = "Completed"
+                        item.speedText = "Done"
+                        break
+                    }
+                    output.write(buf, 0, read)
+                    downloaded += read
+                    bytesSinceLast += read
+
+                    val now = System.currentTimeMillis()
+                    if (now - lastTime >= 700) {
+                        val kbps = (bytesSinceLast / 1024.0) / ((now - lastTime) / 1000.0)
+                        item.speedText = String.format("%.1f KB/s", kbps)
+                        if (totalLen > 0) item.progress = ((downloaded * 100) / totalLen).toInt().coerceIn(0, 100)
+                        lastTime = now
+                        bytesSinceLast = 0L
+                    }
+                }
+                output.flush(); output.close(); input.close()
+            } catch (_: Exception) {
+                if (!item.isPaused && !item.isCancelled) item.status = "Failed"
+            }
+        }.start()
+    }
+    fun showDownloadManagerSheet(activity: MainActivity, isBn: Boolean) {
+        val dialog = BottomSheetDialog(activity)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#14161B"))
+            setPadding(28, 26, 28, 28)
+        }
+
+        val header = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(TextView(activity).apply {
+            text = if (isBn) "স্মার্ট ডাউনলোড ম্যানেজার (IDM)" else "Smart Download Manager"
+            setTextColor(Color.WHITE); textSize = 16.5f
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        header.addView(TextView(activity).apply {
+            text = if (isBn) "সব মুছুন" else "Clear All"
+            setTextColor(Color.parseColor("#F87171")); textSize = 13f; setPadding(12, 6, 6, 6)
+            setOnClickListener { downloads.clear(); dialog.dismiss() }
+        })
+        root.addView(header)
+
+        val listContainer = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 16, 0, 8) }
+        val scroll = ScrollView(activity).apply { addView(listContainer) }
+        root.addView(scroll)
+
+        var isOpen = true
+        dialog.setOnDismissListener { isOpen = false }
+
+        fun refreshList() {
+            if (!isOpen) return
+            listContainer.removeAllViews()
+            if (downloads.isEmpty()) {
+                listContainer.addView(TextView(activity).apply {
+                    text = if (isBn) "কোনো ডাউনলোড তালিকা নেই" else "No downloads yet"
+                    setTextColor(Color.parseColor("#94A3B8")); textSize = 14f; setPadding(0, 30, 0, 30)
+                })
+                return
+            }
+            downloads.forEach { item ->
+                val card = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = SmartProFeatures.makeMinimalCard("#1D2028", 12f)
+                    setPadding(22, 18, 22, 18)
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 12 }
+                }
+                card.addView(TextView(activity).apply {
+                    text = item.fileName; setTextColor(Color.WHITE); textSize = 13.5f; maxLines = 1
+                })
+                card.addView(TextView(activity).apply {
+                    text = "${item.status} • ${item.progress}% • ${item.speedText}"
+                    setTextColor(Color.parseColor("#60A5FA")); textSize = 12f; setPadding(0, 6, 0, 8)
+                })
+                val pb = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 100; progress = item.progress
+                }
+                card.addView(pb)
+
+                val actions = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 10, 0, 0) }
+                if (item.status == "Completed") {
+                    actions.addView(TextView(activity).apply {
+                        text = if (isBn) "▶ ফাইল খুলুন" else "▶ Open File"
+                        setTextColor(Color.parseColor("#34D399")); textSize = 13f
+                        setOnClickListener {
+                            try {
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(Uri.fromFile(item.file), "*/*")
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                activity.startActivity(intent)
+                            } catch (_: Exception) {
+                                Toast.makeText(activity, "Saved in Downloads folder", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    })
+                } else {
+                    actions.addView(TextView(activity).apply {
+                        text = if (item.isPaused) (if (isBn) "▶ Resume" else "▶ Resume") else (if (isBn) "❚❚ Pause" else "❚❚ Pause")
+                        setTextColor(Color.parseColor("#FBBF24")); textSize = 13f; setPadding(0, 0, 24, 0)
+                        setOnClickListener {
+                            if (item.isPaused) { item.isPaused = false; item.status = "Downloading"; runDownloadThread(item) }
+                            else { item.isPaused = true; item.status = "Paused" }
+                        }
+                    })
+                }
+                card.addView(actions)
+                listContainer.addView(card)
+            }
+            mainHandler.postDelayed({ refreshList() }, 800)
+        }
+
+        refreshList()
+        dialog.setContentView(root)
+        dialog.show()
+    }
+}
+
+
+
+================================================
+FILE: app/src/main/java/com/smart/webbrowser/SmartProFeatures.kt
+================================================
+package com.smart.webbrowser
+
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.widget.*
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.webkit.ProxyConfig
+import androidx.webkit.ProxyController
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.dnsoverhttps.DnsOverHttps
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.net.InetAddress
+
+object SmartProFeatures {
+
+    const val WINDOWS_11_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0"
+
+    var isAdBlockEnabled = true
+    var isDoHEnabled = true
+    var isDesktopMode = false
+    var isNightMode = false
+    var isJavaScriptEnabled = true
+    var isCookiesEnabled = true
+    var isAppLockEnabled = false
+    var isUseGoogleAsBrowserHome = false
+    var isPopupBlockEnabled = true
+    var webTextZoom = 100
+    var currentSearchEngine = 0
+    var currentThemeIndex = 0
+    var appFontStyleIndex = 0
+    var activeProxyHost = ""
+    var activeProxyPort = ""
+
+        val searchEngines = listOf(
+        Triple("Google", "G", Uri.Builder().scheme("https").authority("google.com").appendPath("search").build().toString() + "?q="),
+        Triple("DuckDuckGo", "D", Uri.Builder().scheme("https").authority("duckduckgo.com").build().toString() + "/?q="),
+        Triple("Bing", "B", Uri.Builder().scheme("https").authority("bing.com").appendPath("search").build().toString() + "?q="),
+        Triple("Brave Search", "Br", Uri.Builder().scheme("https").authority("brave.com").appendPath("search").build().toString() + "?q="),
+        Triple("Yahoo", "Y", Uri.Builder().scheme("https").authority("yahoo.com").appendPath("search").build().toString() + "?p=")
+    )
+
+
+
+    val themes = listOf(
+        Triple("Obsidian Dark", "#121316", "#3B82F6"),
+        Triple("AMOLED Pure Black", "#000000", "#10B981"),
+        Triple("Midnight Slate", "#0F172A", "#38BDF8")
+    )
+
+    private val adDomains = setOf(
+        "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+        "adnxs.com", "taboola.com", "outbrain.com", "popads.net", "propellerads.com",
+        "adsterra.com", "exoclick.com", "juicyads.com", "mgid.com", "https://unity3d.com"
+    )
+
+    private val dohClient: OkHttpClient by lazy {
+        val bootstrap = OkHttpClient.Builder().build()
+        val dns = DnsOverHttps.Builder().client(bootstrap)
+            .url(("https://" + "https://cloudflare-dns.com").toHttpUrl())
+            .bootstrapDnsHosts(InetAddress.getByName("1.1.1.1"), InetAddress.getByName("1.0.0.1"))
+            .build()
+        bootstrap.newBuilder().dns(dns).build()
+    }
+
+    fun shouldBlockAd(host: String?): Boolean {
+        if (!isAdBlockEnabled || host.isNullOrEmpty()) return false
+        val h = host.lowercase()
+        return adDomains.any { h == it || h.endsWith(".$it") }
+    }
+
+    fun emptyResponse(): WebResourceResponse =
+        WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+
+    fun applyCustomProxy(context: Context, host: String, port: String, isBn: Boolean) {
+        activeProxyHost = host.trim(); activeProxyPort = port.trim()
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) {
+            Toast.makeText(context, if (isBn) "Proxy সাপোর্ট নেই" else "Proxy not supported", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val executor = ContextCompat.getMainExecutor(context)
+        if (activeProxyHost.isEmpty() || activeProxyPort.isEmpty()) {
+            ProxyController.getInstance().clearProxyOverride(executor) {}
+            Toast.makeText(context, if (isBn) "Proxy বন্ধ করা হয়েছে" else "Proxy Cleared", Toast.LENGTH_SHORT).show()
+        } else {
+            val config = ProxyConfig.Builder().addProxyRule("$activeProxyHost:$activeProxyPort").build()
+            ProxyController.getInstance().setProxyOverride(config, executor) {}
+            Toast.makeText(context, if (isBn) "Proxy চালু: $activeProxyHost" else "Proxy Active: $activeProxyHost", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun applyNativeDarkMode(webView: WebView?, enable: Boolean) {
+        val wv = webView ?: return
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(wv.settings, enable)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            @Suppress("DEPRECATION")
+            wv.settings.forceDark = if (enable) WebSettings.FORCE_DARK_ON else WebSettings.FORCE_DARK_OFF
+        }
+    }
+
+    fun injectSmartWebScripts(webView: WebView?, isWebApp: Boolean, isDesktop: Boolean, lastCopied: String) {
+        val wv = webView ?: return
+        val viewport = if (isDesktop) {
+            "var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}m.content='width=1280';"
+        } else ""
+        val safeClip = lastCopied.replace("'", "\\'").replace("\n", " ")
+        val smartPasteJs = if (isWebApp) {
+            "document.addEventListener('focusin',function(e){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)){if(window.SmartBridge)SmartBridge.onInputFocused('$safeClip');}});"
+        } else ""
+        val adHide = if (isAdBlockEnabled) {
+            "document.querySelectorAll('ins.adsbygoogle,[id^=\"div-gpt-ad\"],.ad-banner,.adsbox,.pop-under').forEach(function(e){e.remove();});"
+        } else ""
+
+        wv.evaluateJavascript("(function(){try{$viewport $smartPasteJs $adHide}catch(e){}})();", null)
+        applyNativeDarkMode(wv, isNightMode)
+    }
+
+    fun pasteIntoFocusedWebInput(webView: WebView?, text: String) {
+        val escaped = text.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
+        val js = "(function(){var el=document.activeElement;if(!el)return;if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.value='$escaped';el.dispatchEvent(new Event('input',{bubbles:true}));}else if(el.isContentEditable){el.innerText='$escaped';}})();"
+        webView?.evaluateJavascript(js, null)
+    }
+
+    fun scanScreenTextWithOCR(activity: MainActivity, targetView: View, isBn: Boolean) {
+        if (targetView.width <= 0 || targetView.height <= 0) return
+        val bmp = Bitmap.createBitmap(targetView.width, targetView.height, Bitmap.Config.ARGB_8888)
+        targetView.draw(Canvas(bmp))
+        val image = InputImage.fromBitmap(bmp, 0)
+        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        Toast.makeText(activity, if (isBn) "স্ক্রিন থেকে লেখা স্ক্যান হচ্ছে..." else "Scanning text...", Toast.LENGTH_SHORT).show()
+
+        recognizer.process(image).addOnSuccessListener { visionText ->
+            val result = visionText.text.trim()
+            if (result.isEmpty()) Toast.makeText(activity, if (isBn) "কোনো লেখা পাওয়া যায়নি" else "No text found", Toast.LENGTH_SHORT).show()
+            else {
+                AlertDialog.Builder(activity)
+                    .setTitle(if (isBn) "স্ক্যান করা লেখা (OCR)" else "Scanned Text (OCR)")
+                    .setMessage(result)
+                    .setPositiveButton(if (isBn) "কপি করুন" else "Copy") { _, _ ->
+                        (activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OCR", result))
+                    }
+                    .setNegativeButton(if (isBn) "বন্ধ" else "Close", null)
+                    .show()
+            }
+        }
+    }
+
+    fun saveWebPageAsPdf(activity: MainActivity, webView: WebView?) {
+        val wv = webView ?: return
+        val pm = activity.getSystemService(Context.PRINT_SERVICE) as PrintManager
+        val jobName = "SmartWeb_${System.currentTimeMillis()}"
+        pm.print(jobName, wv.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().build())
+    }
+
+    fun authenticateAppLock(activity: MainActivity, isBn: Boolean, onSuccess: () -> Unit) {
+        val bm = BiometricManager.from(activity)
+        val canAuth = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+        if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) { onSuccess(); return }
+        val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onSuccess()
+            })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(if (isBn) "Smart Browser লক করা আছে" else "Smart Browser Locked")
+            .setSubtitle(if (isBn) "আনলক করতে ফিঙ্গারপ্রিন্ট বা পিন দিন" else "Verify fingerprint or PIN")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build()
+        prompt.authenticate(info)
+    }
+
+    fun makeMinimalCard(bgHex: String, radiusDp: Float = 16f): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusDp * 2.5f
+            setColor(Color.parseColor(bgHex))
+        }
+    }
+
+    fun showSocialMediaManagerDialog(
+        activity: MainActivity,
+        isBn: Boolean,
+        onOpenApp: (name: String, url: String, isDesktop: Boolean, isClone: Boolean) -> Unit
+    ) {
+        val prefs = activity.getSharedPreferences("smartweb_pro_prefs", Context.MODE_PRIVATE)
+        val defaultJson = """[
+            {"name":"WhatsApp","url":"https://whatsapp.com","desk":true},
+            {"name":"Telegram","url":"https://telegram.org","desk":false},
+            {"name":"Messenger","url":"https://messenger.com","desk":false},
+            {"name":"Facebook","url":"https://facebook.com","desk":false},
+            {"name":"YouTube","url":"https://youtube.com","desk":false},
+            {"name":"Instagram","url":"https://instagram.com","desk":false},
+            {"name":"TikTok","url":"https://tiktok.com","desk":false},
+            {"name":"X / Twitter","url":"https://x.com","desk":false}
+        ]"""
+        val arr = JSONArray(prefs.getString("social_folder_apps_v3", defaultJson))
+
+        val dialog = BottomSheetDialog(activity)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#14161B"))
+            setPadding(28, 26, 28, 30)
+        }
+
+        val header = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(TextView(activity).apply {
+            text = if (isBn) "সোশ্যাল মিডিয়া ফোল্ডার" else "Social Media Folder"
+            setTextColor(Color.WHITE); textSize = 16.5f
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        header.addView(TextView(activity).apply {
+            text = if (isBn) "+ যোগ করুন" else "+ Add App"
+            setTextColor(Color.parseColor("#38BDF8")); textSize = 13.5f; setPadding(14, 8, 8, 8)
+            setOnClickListener {
+                dialog.dismiss()
+                showAddSocialAppDialog(activity, isBn, arr, prefs) {
+                    showSocialMediaManagerDialog(activity, isBn, onOpenApp)
+                }
+            }
+        })
+        root.addView(header)
+
+        val grid = GridLayout(activity).apply { columnCount = 4; setPadding(0, 18, 0, 8) }
+
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            val name = obj.getString("name"); val url = obj.getString("url"); val desk = obj.optBoolean("desk", false)
+
+            val cell = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(8, 12, 8, 12)
+                layoutParams = GridLayout.LayoutParams().apply { width = 0; height = ViewGroup.LayoutParams.WRAP_CONTENT; columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f) }
+                setOnClickListener { dialog.dismiss(); onOpenApp(name, url, desk, false) }
+                setOnLongClickListener {
+                    dialog.dismiss()
+                    val opts = listOf(
+                        if (isBn) "2nd Account (Clone খুলুন)" else "Open 2nd Account (Clone)",
+                        if (isBn) "Desktop মোডে খুলুন" else "Open in Desktop Mode",
+                        if (isBn) "ফোল্ডার থেকে সরান" else "Remove from Folder"
+                    )
+                    showDarkOptionSheet(activity, name, opts, -1) { choice ->
+                        when (choice) {
+                            0 -> onOpenApp("$name (2)", url, desk, true)
+                            1 -> onOpenApp(name, url, true, false)
+                            2 -> { arr.remove(i); prefs.edit().putString("social_folder_apps_v3", arr.toString()).apply() }
+                        }
+                    }
+                    true
+                }
+            }
+            val iconFrame = FrameLayout(activity).apply { layoutParams = LinearLayout.LayoutParams(118, 118); background = makeMinimalCard("#20242D", 18f); setPadding(18, 18, 18, 18) }
+            val img = ImageView(activity).apply { layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT) }
+            activity.loadHighResFavicon(url, img); iconFrame.addView(img); cell.addView(iconFrame)
+            cell.addView(TextView(activity).apply { text = name; setTextColor(Color.WHITE); textSize = 11.5f; gravity = Gravity.CENTER; maxLines = 1; setPadding(0, 6, 0, 0) })
+            grid.addView(cell)
+        }
+        root.addView(grid); dialog.setContentView(root); dialog.show()
+    }
+
+    private fun showAddSocialAppDialog(activity: MainActivity, isBn: Boolean, arr: JSONArray, prefs: android.content.SharedPreferences, onSaved: () -> Unit) {
+        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 24, 44, 12) }
+        val etName = EditText(activity).apply { hint = if (isBn) "অ্যাপের নাম" else "App Name" }
+        val etUrl = EditText(activity).apply { hint = "https://..." }
+        box.addView(etName); box.addView(etUrl)
+        AlertDialog.Builder(activity).setTitle(if (isBn) "নতুন সোশ্যাল অ্যাপ" else "Add Social App").setView(box)
+            .setPositiveButton(if (isBn) "সেভ" else "Save") { _, _ ->
+                val n = etName.text.toString().trim(); var u = etUrl.text.toString().trim()
+                if (n.isNotEmpty() && u.isNotEmpty()) {
+                    if (!u.startsWith("http")) u = "https://$u"
+                    arr.put(JSONObject().put("name", n).put("url", u).put("desk", false))
+                    prefs.edit().putString("social_folder_apps_v3", arr.toString()).apply(); onSaved()
+                }
+            }.setNegativeButton(if (isBn) "বাতিল" else "Cancel", null).show()
+    }
+
+    fun showDarkOptionSheet(
+        activity: MainActivity,
+        title: String,
+        items: List<String>,
+        selectedIdx: Int,
+        onSelect: (Int) -> Unit
+    ) {
+        val dialog = BottomSheetDialog(activity)
+        val scroll = ScrollView(activity)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#13151B"))
+            setPadding(28, 26, 28, 30)
+        }
+        root.addView(TextView(activity).apply {
+            text = title; setTextColor(Color.WHITE); textSize = 17f; setPadding(4, 0, 0, 18)
+        })
+        items.forEachIndexed { idx, label ->
+            val isSel = idx == selectedIdx
+            val row = TextView(activity).apply {
+                text = if (isSel) "✓   $label" else label
+                setTextColor(if (isSel) Color.parseColor("#38BDF8") else Color.parseColor("#F1F5F9"))
+                textSize = 14.5f
+                background = makeMinimalCard(if (isSel) "#1E293B" else "#1B1E26", 13f)
+                setPadding(26, 24, 26, 24)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
+                setOnClickListener { dialog.dismiss(); onSelect(idx) }
+            }
+            root.addView(row)
+        }
+        scroll.addView(root); dialog.setContentView(scroll); dialog.show()
+    }
+
+    fun showMultiLanguageTranslator(activity: MainActivity, isBn: Boolean, webView: WebView?) {
+        val cur = webView?.url ?: return
+        if (!cur.startsWith("http")) return
+        val langs = listOf(
+            Pair("বাংলা (Bangla)", "bn"),
+            Pair("English (ইংরেজি)", "en"),
+            Pair("हिन्दी (Hindi)", "hi"),
+            Pair("العربية (Arabic)", "ar"),
+            Pair("اردو (Urdu)", "ur"),
+            Pair("Español (Spanish)", "es")
+        )
+        showDarkOptionSheet(activity, if (isBn) "কোন ভাষায় অনুবাদ করবেন?" else "Translate Page To", langs.map { it.first }, -1) { w ->
+            val code = langs[w].second
+            val encoded = Uri.encode(cur)
+            val transUrl = "https://" + "https://google.com"
+            webView.loadUrl(transUrl)
+        }
+    }
+
+    fun showProxyConfigDialog(activity: MainActivity, isBn: Boolean) {
+        val presets = listOf(
+            "🇺🇸 USA Free Proxy (47.251.43.115:33333)",
+            "🇸🇬 Singapore Proxy (103.152.112.162:80)",
+            "🇬🇧 UK London Proxy (51.89.14.70:80)",
+            "🇩🇪 Germany Proxy (116.203.28.43:80)",
+            "✏️ Custom IP & Port (নিজে বসান)",
+            "❌ Disconnect Proxy (বন্ধ করুন)"
+        )
+        showDarkOptionSheet(activity, if (isBn) "Proxy & VPN IP চেঞ্জার" else "Proxy & IP Changer", presets, -1) { w ->
+            when (w) {
+                0 -> applyCustomProxy(activity, "47.251.43.115", "33333", isBn)
+                1 -> applyCustomProxy(activity, "103.152.112.162", "80", isBn)
+                2 -> applyCustomProxy(activity, "51.89.14.70", "80", isBn)
+                3 -> applyCustomProxy(activity, "116.203.28.43", "80", isBn)
+                4 -> {
+                    val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 24, 44, 12) }
+                    val etHost = EditText(activity).apply { hint = "Proxy IP"; setText(activeProxyHost) }
+                    val etPort = EditText(activity).apply { hint = "Port"; setText(activeProxyPort) }
+                    box.addView(etHost); box.addView(etPort)
+                    AlertDialog.Builder(activity).setTitle("Custom Proxy").setView(box)
+                        .setPositiveButton("Connect") { _, _ -> applyCustomProxy(activity, etHost.text.toString(), etPort.text.toString(), isBn) }
+                        .setNegativeButton("Cancel", null).show()
+                }
+                5 -> applyCustomProxy(activity, "", "", isBn)
+            }
+        }
+    }
+
+    fun showViaMinimalMenu(
+        activity: MainActivity,
+        isBn: Boolean,
+        activeWebView: WebView?,
+        dimOverlay: View,
+        onNewTab: (Boolean) -> Unit,
+        onShowBookmarks: () -> Unit,
+        onAddBookmark: () -> Unit,
+        onShowHistory: () -> Unit,
+        onShowDownloads: () -> Unit,
+        onPickWallpaper: () -> Unit,
+        onThemeOrLangChanged: () -> Unit,
+        onReload: () -> Unit,
+        onExitApp: () -> Unit
+    ) {
+        val menuItems = listOf(
+            if (isBn) "+ নতুন ট্যাব (New Tab)" else "+ New Tab",
+            if (isBn) "🕵 প্রাইভেট ট্যাব (Incognito)" else "🕵 Incognito Tab",
+            if (isBn) "★ বুকমার্ক যোগ করুন" else "★ Add Bookmark",
+            if (isBn) "▤ বুকমার্ক তালিকা" else "▤ Bookmarks",
+            if (isBn) "⏱ হিস্ট্রি (History)" else "⏱ History",
+            if (isBn) "⬇ স্মার্ট ডাউনলোড ম্যানেজার" else "⬇ Smart Downloads (IDM)",
+            if (isBn) "🌐 অনুবাদ করুন (Multi-Language)" else "🌐 Translate Page",
+            if (isBn) "🔍 স্ক্রিন থেকে লেখা কপি (OCR)" else "🔍 Scan Screen Text (OCR)",
+            if (isBn) "📄 পেজটি PDF হিসেবে সেভ করুন" else "📄 Save Page as PDF",
+            if (isBn) "🛡 Proxy & VPN IP চেঞ্জার" else "🛡 Proxy & IP Changer",
+            if (isBn) "⚙ ব্রাউজার সেটিংস (Browser Settings)" else "⚙ Browser Settings",
+            if (isBn) "✕ অ্যাপ থেকে বের হন" else "✕ Exit App"
+        )
+
+        showDarkOptionSheet(activity, if (isBn) "স্মার্ট ব্রাউজার মেনু" else "Smart Browser Menu", menuItems, -1) { w ->
+            when (w) {
+                0 -> onNewTab(false)
+                1 -> onNewTab(true)
+                2 -> onAddBookmark()
+                3 -> onShowBookmarks()
+                4 -> onShowHistory()
+                5 -> onShowDownloads()
+                6 -> showMultiLanguageTranslator(activity, isBn, activeWebView)
+                7 -> activeWebView?.let { scanScreenTextWithOCR(activity, it, isBn) }
+                8 -> saveWebPageAsPdf(activity, activeWebView)
+                9 -> showProxyConfigDialog(activity, isBn)
+                10 -> showBrowserOnlySettings(activity, isBn, activeWebView, onThemeOrLangChanged)
+                11 -> onExitApp()
+            }
+        }
+    }
+
+    fun showGlobalHomeSettings(
+        activity: MainActivity,
+        isBn: Boolean,
+        onPickWallpaper: () -> Unit,
+        onChanged: () -> Unit
+    ) {
+        val dialog = BottomSheetDialog(activity)
+        val scroll = ScrollView(activity)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#111318"))
+            setPadding(28, 28, 28, 34)
+        }
+        root.addView(TextView(activity).apply {
+            text = if (isBn) "অ্যাপ সেটিংস ও ব্যাকআপ" else "App Settings & Cloud Backup"
+            setTextColor(Color.WHITE); textSize = 18.5f; setPadding(4, 0, 0, 18)
+        })
+
+        fun addRow(title: String, sub: String, onClick: () -> Unit) {
+            val card = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL; background = makeMinimalCard("#191D26", 14f); setPadding(24, 20, 24, 20)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
+                setOnClickListener { dialog.dismiss(); onClick() }
+            }
+            card.addView(TextView(activity).apply { text = title; setTextColor(Color.WHITE); textSize = 15f })
+            card.addView(TextView(activity).apply { text = sub; setTextColor(Color.parseColor("#94A3B8")); textSize = 12.5f; setPadding(0, 4, 0, 0) })
+            root.addView(card)
+        }
+
+        addRow(
+            if (isBn) "☁️ সিলেক্টিভ ক্লাউড ব্যাকআপ (Firebase)" else "☁️ Selective Cloud Backup",
+            if (isBn) "Gmail দিয়ে বুকমার্ক, হোম পেজ ও অ্যাপ ব্যাকআপ/রিস্টোর করুন" else "Backup & restore selected data with Gmail"
+        ) { SmartCloudBackup.showCloudBackupSheet(activity, isBn) { onChanged() } }
+
+        addRow(
+            if (isBn) "🔒 ফিঙ্গারপ্রিন্ট / পিন অ্যাপ লক" else "🔒 Fingerprint / PIN App Lock",
+            if (isAppLockEnabled) "ON" else "OFF"
+        ) {
+            val opts = listOf(if (isBn) "চালু (ON)" else "Enabled (ON)", if (isBn) "বন্ধ (OFF)" else "Disabled (OFF)")
+            showDarkOptionSheet(activity, "App Lock", opts, if (isAppLockEnabled) 0 else 1) { w ->
+                isAppLockEnabled = (w == 0); activity.saveAppLockState(isAppLockEnabled)
+                showGlobalHomeSettings(activity, isBn, onPickWallpaper, onChanged)
+            }
+        }
+
+        addRow(
+            if (isBn) "🎨 মেইন অ্যাপ থিম কালার" else "🎨 Main App Theme",
+            themes[currentThemeIndex].first
+        ) {
+            showDarkOptionSheet(activity, "Select Theme", themes.map { it.first }, currentThemeIndex) { w ->
+                currentThemeIndex = w; onChanged()
+                showGlobalHomeSettings(activity, isBn, onPickWallpaper, onChanged)
+            }
+        }
+
+        addRow(
+            if (isBn) "🖼 হোম স্ক্রিন ওয়ালপেপার" else "🖼 Home Wallpaper",
+            if (isBn) "গ্যালারি থেকে ছবি বেছে নিন" else "Pick image from gallery"
+        ) { onPickWallpaper() }
+
+        val fonts = listOf("Modern Sans", "Classic Serif", "Tech Mono")
+        addRow(
+            if (isBn) "🔤 অ্যাপ ফন্ট স্টাইল (Font Style)" else "🔤 App Font Style",
+            fonts.getOrElse(appFontStyleIndex) { "Modern Sans" }
+        ) {
+            showDarkOptionSheet(activity, "Font Style", fonts, appFontStyleIndex) { w ->
+                appFontStyleIndex = w; activity.saveFontStyleState(w); onChanged()
+                showGlobalHomeSettings(activity, isBn, onPickWallpaper, onChanged)
+            }
+        }
+
+        addRow(
+            if (isBn) "🌐 অ্যাপের ভাষা (Language)" else "🌐 App Language",
+            if (isBn) "বাংলা (Bangla)" else "English"
+        ) {
+            showDarkOptionSheet(activity, "Language", listOf("বাংলা (Bangla)", "English"), if (isBn) 0 else 1) { w ->
+                if ((w == 0) != isBn) activity.toggleGlobalLanguageFromSettings()
+            }
+        }
+
+        scroll.addView(root); dialog.setContentView(scroll); dialog.show()
+    }
+    fun showBrowserOnlySettings(
+        activity: MainActivity,
+        isBn: Boolean,
+        activeWebView: WebView?,
+        onChanged: () -> Unit
+    ) {
+        val dialog = BottomSheetDialog(activity)
+        val scroll = ScrollView(activity)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#111318"))
+            setPadding(28, 28, 28, 34)
+        }
+        root.addView(TextView(activity).apply {
+            text = if (isBn) "ব্রাউজার সেটিংস" else "Browser Settings"
+            setTextColor(Color.WHITE); textSize = 18.5f; setPadding(4, 0, 0, 18)
+        })
+
+        fun addSettingRow(title: String, subtitle: String, onClick: () -> Unit) {
+            val card = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL; background = makeMinimalCard("#191D26", 14f); setPadding(24, 20, 24, 20)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
+                setOnClickListener { dialog.dismiss(); onClick() }
+            }
+            card.addView(TextView(activity).apply { text = title; setTextColor(Color.WHITE); textSize = 15f })
+            card.addView(TextView(activity).apply { text = subtitle; setTextColor(Color.parseColor("#94A3B8")); textSize = 12.5f; setPadding(0, 4, 0, 0) })
+            root.addView(card)
+        }
+
+        fun popupBool(title: String, current: Boolean, onSave: (Boolean) -> Unit) {
+            val opts = listOf(if (isBn) "চালু (ON)" else "Enabled (ON)", if (isBn) "বন্ধ (OFF)" else "Disabled (OFF)")
+            showDarkOptionSheet(activity, title, opts, if (current) 0 else 1) { w ->
+                onSave(w == 0)
+                showBrowserOnlySettings(activity, isBn, activeWebView, onChanged)
+            }
+        }
+
+        addSettingRow(if (isBn) "ডিফল্ট সার্চ ইঞ্জিন" else "Default Search Engine", searchEngines[currentSearchEngine].first) {
+            showDarkOptionSheet(activity, "Search Engine", searchEngines.map { it.first }, currentSearchEngine) { w ->
+                currentSearchEngine = w; onChanged()
+                showBrowserOnlySettings(activity, isBn, activeWebView, onChanged)
+            }
+        }
+        addSettingRow(
+            if (isBn) "হোম বাটন আচরণ" else "Home Button Action",
+            if (isUseGoogleAsBrowserHome) "Google.com" else "Custom Quick Home"
+        ) {
+            showDarkOptionSheet(activity, "Home Button", listOf("Custom Quick Home", "Google.com"), if (isUseGoogleAsBrowserHome) 1 else 0) { w ->
+                isUseGoogleAsBrowserHome = (w == 1); activity.saveHomeModeState(isUseGoogleAsBrowserHome)
+                showBrowserOnlySettings(activity, isBn, activeWebView, onChanged)
+            }
+        }
+        addSettingRow("Native Web Dark Mode", if (isNightMode) "ON" else "OFF") { popupBool("Dark Mode", isNightMode) { isNightMode = it; applyNativeDarkMode(activeWebView, it) } }
+        addSettingRow("Webpage Text Zoom", "$webTextZoom%") {
+            val zooms = listOf(85, 100, 115, 130, 150)
+            showDarkOptionSheet(activity, "Text Zoom", zooms.map { "$it%" }, zooms.indexOf(webTextZoom)) { w ->
+                webTextZoom = zooms[w]; activeWebView?.settings?.textZoom = webTextZoom
+                showBrowserOnlySettings(activity, isBn, activeWebView, onChanged)
+            }
+        }
+        addSettingRow("AdBlocker & Tracker Shield", if (isAdBlockEnabled) "ON" else "OFF") { popupBool("AdBlocker", isAdBlockEnabled) { isAdBlockEnabled = it } }
+        addSettingRow("Pop-up Blocker", if (isPopupBlockEnabled) "ON" else "OFF") { popupBool("Pop-up Blocker", isPopupBlockEnabled) { isPopupBlockEnabled = it } }
+        addSettingRow("DoH Encrypted DNS (1.1.1.1)", if (isDoHEnabled) "ON" else "OFF") { popupBool("DoH DNS", isDoHEnabled) { isDoHEnabled = it } }
+        addSettingRow("JavaScript Engine", if (isJavaScriptEnabled) "ON" else "OFF") { popupBool("JavaScript", isJavaScriptEnabled) { isJavaScriptEnabled = it; activeWebView?.settings?.javaScriptEnabled = it } }
+
+        scroll.addView(root); dialog.setContentView(scroll); dialog.show()
+    }
+        fun showSoulBrowserContextMenu(
+        activity: MainActivity,
+        isBn: Boolean,
+        targetUrl: String,
+        isImage: Boolean,
+        onOpenNewTab: (url: String, incognito: Boolean) -> Unit,
+        onPreviewUrl: (url: String) -> Unit
+    ) {
+        if (targetUrl.isEmpty() || !targetUrl.startsWith("http")) return
+        val opts = mutableListOf(
+            if (isBn) "👁 প্রিভিউ দেখুন (Preview)" else "👁 Preview Page",
+            if (isBn) "➕ নতুন ট্যাবে খুলুন (New Tab)" else "➕ Open in New Tab",
+            if (isBn) "🕵 প্রাইভেট ট্যাবে খুলুন (Incognito)" else "🕵 Open in Incognito Tab",
+            if (isBn) "📋 লিংক কপি করুন (Copy URL)" else "📋 Copy URL",
+            if (isBn) "📤 লিংক শেয়ার করুন (Share URL)" else "📤 Share URL"
+        )
+        if (isImage) {
+            opts.add(if (isBn) "⬇ ছবি ডাউনলোড করুন (Download Image)" else "⬇ Download Image")
+        }
+
+        showDarkOptionSheet(activity, targetUrl.take(48), opts, -1) { idx ->
+            when (idx) {
+                0 -> onPreviewUrl(targetUrl)
+                1 -> onOpenNewTab(targetUrl, false)
+                2 -> onOpenNewTab(targetUrl, true)
+                3 -> {
+                    (activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                        .setPrimaryClip(ClipData.newPlainText("URL", targetUrl))
+                    Toast.makeText(activity, if (isBn) "লিংক কপি হয়েছে" else "URL Copied", Toast.LENGTH_SHORT).show()
+                }
+                4 -> {
+                    val share = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_TEXT, targetUrl)
+                    }
+                    activity.startActivity(android.content.Intent.createChooser(share, "Share URL"))
+                }
+                5 -> SmartDownloadManager.startInAppDownload(activity, isBn, targetUrl, "", "image/jpeg")
+            }
+        }
+    }
+
+}
+
+
+
+================================================
+FILE: app/src/main/res/drawable/bg_glass_card.xml
+================================================
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#D90F172A" />
+    <corners android:radius="18dp" />
+    <stroke android:width="1dp" android:color="#33CBD5E1" />
+</shape>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/bg_glass_pill.xml
+================================================
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#CC1E293B" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="#4094A3B8" />
+</shape>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_app_logo.xml
+================================================
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M54,16A38,38 0,1 1,16 54A38,38 0,0 1,54 16Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:pathData="M54,26A28,28 0,1 1,26 54A28,28 0,0 1,54 26Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66,42L58,58L42,66L50,50Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,51A3,3 0,1 1,51 54A3,3 0,0 1,54 51Z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_delete_modern.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F87171"
+        android:pathData="M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM8,9h8v10H8V9zm7.5,-5l-1,-1h-5l-1,1H5v2h14V4h-3.5z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_mouse_cursor.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#0F172A"
+        android:strokeWidth="1.5"
+        android:pathData="M5.5,3.21V20.8c0,0.45 0.54,0.67 0.85,0.35l4.86,-4.86a0.5,0.5 0,0 1,0.35 -0.15h6.87a0.5,0.5 0,0 0,0.35 -0.85L6.35,2.85a0.5,0.5 0,0 0,-0.85 0.35z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_nav_back.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M15.41,7.41L14,6l-6,6 6,6 1.41,-1.41L10.83,12z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_nav_forward.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_nav_home.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_nav_menu.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M3,18h18v-2H3v2zM3,13h18v-2H3v2zM3,6v2h18V6H3z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_nav_switch.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M6.99,11L3,15l3.99,4v-3H14v-2H6.99v-3zM21,9l-3.99,-4v3H10v2h7.01v3L21,9z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/drawable/ic_video_player.xml
+================================================
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,4l2,4h-3l-2,-4h-2l2,4h-3l-2,-4H8l2,4H7L5,4H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V4h-4zM10,16.5v-6l5,3 -5,3z" />
+</vector>
+
+
+
+================================================
+FILE: app/src/main/res/layout/activity_main.xml
+================================================
+[Binary file]
+
+
+================================================
+FILE: app/src/main/res/values/strings.xml
+================================================
+<resources>
+    <string name="app_name">SmartWeb</string>
+</resources>
+
+
+
+================================================
+FILE: app/src/main/res/values/themes.xml
+================================================
+<resources>
+    <style name="Theme.SmartWeb" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#3B82F6</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#0F172A</item>
+        <item name="colorOnSurface">#F8FAFC</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#0F172A</item>
+    </style>
+</resources>
+
+
+
+================================================
+FILE: .github/workflows/build.yml
+================================================
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Restore Permanent Debug Keystore
+        run: |
+          if [ ! -f app/fixed-debug.keystore ]; then
+            keytool -genkey -v -keystore app/fixed-debug.keystore -storepass android123 -alias smartbrowser -keypass android123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SmartBrowser, OU=Dev, O=Smart, L=Dhaka, S=Dhaka, C=BD"
+            git config --global user.name "github-actions"
+            git config --global user.email "actions@github.com"
+            git add -f app/fixed-debug.keystore
+            git commit -m "Save permanent keystore"
+            git push
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartWebBrowser-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+
